@@ -3,7 +3,7 @@ export const services = [
   {
     id: 'formation-ia',
     nom: "Formation à l'IA",
-    resume: 'Votre équipe voit ce que l’IA change à son quotidien, puis chacun repart avec un poste configuré.',
+    resume: 'Une journée collective pour repérer ce que l’IA peut faire chez vous, ou une journée individuelle pour configurer un poste et apprendre à s’en servir.',
     aPartirDe: '800 € la journée',
     offres: [
       { nom: 'Journée collective', prix: '800 €', unite: 'la journée, jusqu’à 15 personnes', texte: 'Démonstration sur des cas réels de votre entreprise, repérage des tâches automatisables poste par poste, et une feuille de route remise à chacun.' },
