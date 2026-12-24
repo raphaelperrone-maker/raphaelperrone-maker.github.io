@@ -8,11 +8,10 @@ import { sujets } from './contenu/sujets.mjs';
 
 const racine = import.meta.dirname, sortie = join(racine, 'dist');
 const h = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
-  .replace(/'/g, '’').replace(/ (?=[:;?!€%»])|(?<=«) |(?<=\d) (?=\d{3}\b)/g, '\u00a0'); // espaces insécables à la française
+  .replace(/'/g, '’').replace(/ (?=[:;?!€%»])|(?<=«) |(?<=\d) (?=\d{3}\b|à \d)|(?<=\d à) (?=\d)/g, '\u00a0'); // espaces insécables à la française
 const tel = `tel:+33${e.telephone.replace(/\s/g, '').slice(1)}`;
 
-const logo = `<svg viewBox="16 4 68 92" aria-hidden="true"><path d="M24 12 48 88M76 12 54 50H66L46 88"/></svg>`;
-const marque = `<a class="marque" href="/">${logo}<span>Voltis <small>Solutions</small></span></a>`;
+const marque = `<a class="marque" href="/"><img src="/icon.svg" alt="" width="32" height="32"><span>Voltis <small>Solutions</small></span></a>`;
 
 const gabarit = ({ chemin, titre, description, corps, index = true }) => `<!doctype html>
 <html lang="fr">
@@ -27,18 +26,18 @@ ${index ? `<link rel="canonical" href="${e.site}${chemin}">` : '<meta name="robo
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:image" content="${e.site}/icon-512.png">
-<meta name="theme-color" content="#EFEAE0">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
-<link rel="preload" href="/polices/piazzolla.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/polices/public-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <a class="evitement" href="#contenu">Aller au contenu</a>
-<header class="tete large">
+<header class="tete"><div class="large">
   ${marque}
-  <nav aria-label="Menu principal"><a href="/#produits">Produits</a><a href="/services">Services</a><a href="/#contact">Contact</a></nav>
-</header>
+  <nav aria-label="Menu principal"><a href="/#produits">Produits</a><a href="/services">Services</a><a href="/#contact">Contact</a><a class="client" href="${e.application}">Espace client</a></nav>
+</div></header>
 <main id="contenu">
 ${corps}
 </main>
@@ -54,21 +53,12 @@ ${corps}
 </html>
 `;
 
-// Illustrations de produit, choisies par le champ « demo » du catalogue.
-const demos = {
-  'a-valider': `<figure class="scene">
-  <svg class="pistes" viewBox="0 0 600 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <path d="M0 70H130L175 115V520M600 60H470L430 100V0M600 430H520L480 470V520M0 380H70L110 420V520M300 0V60M600 250H540"/>
-    <g><circle cx="130" cy="70" r="5"/><circle cx="470" cy="60" r="5"/><circle cx="520" cy="430" r="5"/><circle cx="70" cy="380" r="5"/></g>
-  </svg>
-  <div class="ecran">
-    <p class="ecran-titre">À valider <b>2</b></p>
-    <div><strong>Réponse à Mme Martin</strong><p>Bonjour Madame, je peux passer jeudi à 14 h pour la fuite sous l’évier…</p><span class="b plein">Envoyer</span> <span class="b">Relire</span></div>
-    <div><strong>Envoi du devis à M. Durand</strong><p>Bonjour Monsieur, voici le devis pour le remplacement du chauffe-eau…</p><span class="b plein">Envoyer</span> <span class="b">Relire</span></div>
-  </div>
-  <figcaption>Exemple d’écran de l’application Voltis</figcaption>
-</figure>`,
-};
+// Captures d'écran : statique/captures/<fichier>.webp (2240 × 1260) et <fichier>-mobile.webp (780 × 1200).
+const capture = (c, premiere) => `<figure class="capture large">
+  <picture><source media="(max-width: 640px)" srcset="/captures/${c.fichier}-mobile.webp" width="780" height="1200"><img src="/captures/${c.fichier}.webp" width="2240" height="1260" alt="${h(c.description)}"${premiere ? ' fetchpriority="high"' : ' loading="lazy"'}></picture>
+  <figcaption>${h(c.legende)}</figcaption>
+</figure>`;
+const definitions = (liste) => `<dl>${liste.map(([t, d]) => `<div><dt>${h(t)}</dt><dd>${h(d)}</dd></div>`).join('')}</dl>`;
 
 const formulaire = `<section class="contact" id="contact">
   <div class="large">
@@ -96,32 +86,29 @@ const formulaire = `<section class="contact" id="contact">
 </section>
 <script src="/contact.js" defer></script>`;
 
-const accueil = `<section class="ouverture">
-  <div class="propos">
-    <h1>${h(e.accroche)}</h1>
-    <p class="chapeau">Voltis Solutions conçoit des outils qui prennent en charge les tâches répétitives des artisans, TPE et PME, et forme vos équipes à s’en servir.</p>
-    <p class="actions"><a class="bouton" href="/#produits">Voir nos produits</a><a class="bouton creux" href="/#contact">Nous contacter</a></p>
-  </div>
-  ${demos['a-valider']}
+const vitrine = produits.find((p) => p.captures)?.captures[0];
+const accueil = `<section class="large ouverture">
+  <h1>${h(e.accroche)}</h1>
+  <p class="chapeau">Voltis Solutions conçoit des outils qui prennent en charge les tâches répétitives des artisans, TPE et PME, et forme vos équipes à s’en servir.</p>
+  <p class="actions"><a class="bouton" href="/#contact">Nous contacter</a><a class="bouton creux" href="/#produits">Voir ${produits.length > 1 ? 'les produits' : 'le produit'}</a></p>
 </section>
+${vitrine ? capture(vitrine, true) : ''}
 
 <section class="large bloc" id="produits">
   <h2>${produits.length > 1 ? 'Nos produits' : 'Notre produit'}</h2>
-  ${produits.map((p) => `<article class="produit">
-    <div><h3><a href="/produits/${p.id}">${h(p.nom)}</a></h3><p class="chapeau">${h(p.resume)}</p>
-      <p class="prix">Dès ${h(p.prixDepart)}</p>
-      <p class="actions"><a class="bouton" href="/produits/${p.id}">Découvrir ${h(p.nom)}</a></p></div>
-    <dl>${p.fonctions.map(([t, d]) => `<div><dt>${h(t)}</dt><dd>${h(d)}</dd></div>`).join('')}</dl>
+  ${produits.map((p) => `<article class="duo">
+    <div><h3>${h(p.nom)}</h3><p>${h(p.resume)}</p>
+      <p class="prix">À partir de ${h(p.prixDepart)}</p>
+      <p><a href="/produits/${p.id}">Fonctions et formules de ${h(p.nom)}</a></p></div>
+    ${definitions(p.fonctions)}
   </article>`).join('\n')}
 </section>
 
-<section class="teinte" id="services">
-  <div class="large bloc">
+<section class="large bloc" id="services">
     <h2>Sur mesure, formation et suivi</h2>
     <p class="chapeau">Quand un produit prêt à l’emploi ne suffit pas, nous partons de votre façon de travailler.</p>
-    <ul class="services">${services.map((s) => `<li><a href="/services#${s.id}"><h3>${h(s.nom)}</h3><p>${h(s.resume)}</p><span class="des">Dès ${h(s.aPartirDe)}</span></a></li>`).join('')}</ul>
+    <ul class="services">${services.map((s) => `<li><a href="/services#${s.id}"><h3>${h(s.nom)}</h3><p>${h(s.resume)}</p><span class="des">à partir de ${h(s.aPartirDe)}</span></a></li>`).join('')}</ul>
     <p class="note">Prix HT. ${h(e.tva)}.</p>
-  </div>
 </section>
 
 <section class="large bloc">
@@ -134,37 +121,36 @@ const accueil = `<section class="ouverture">
 </section>
 ${formulaire}`;
 
-const pageProduit = (p) => `<section class="ouverture${p.demo ? '' : ' seule'}">
-  <div class="propos">
-    <h1>${h(p.titre)}</h1>
-    <p class="chapeau">${h(p.resume)}</p>
-    <p class="actions">${p.lien ? `<a class="bouton" href="${p.lien.url}">${h(p.lien.texte)}</a>` : ''}<a class="bouton creux" href="?sujet=${p.id}#contact">Poser une question</a></p>
-  </div>
-  ${p.demo ? demos[p.demo] : ''}
+const pageProduit = (p) => `<section class="large ouverture">
+  <h1>${h(p.titre)}</h1>
+  <p class="chapeau">${h(p.resume)}</p>
+  <p class="actions">${p.lien ? `<a class="bouton" href="${p.lien.url}">${h(p.lien.texte)}</a>` : ''}<a class="bouton creux" href="?sujet=${p.id}#contact">Poser une question</a></p>
 </section>
+${p.captures ? capture(p.captures[0], true) : ''}
 <section class="large bloc duo">
   <h2>Ce que fait ${h(p.nom)}</h2>
-  <dl>${p.fonctions.map(([t, d]) => `<div><dt>${h(t)}</dt><dd>${h(d)}</dd></div>`).join('')}</dl>
+  ${definitions(p.fonctions)}
 </section>
-${p.formules ? `<section class="teinte"><div class="large bloc">
+${(p.captures ?? []).slice(1).map((c) => capture(c)).join('\n')}
+${p.formules ? `<section class="large bloc">
   <h2>Formules</h2>
   <div class="formules">${p.formules.map((f) => `<article><h3>${h(f.nom)}</h3><p class="montant">${h(f.prix)} <small>HT / mois</small></p><ul>${f.contenu.map((c) => `<li>${h(c)}</li>`).join('')}</ul></article>`).join('')}</div>
   <p class="note">${h(p.noteFormules)} ${h(e.tva)}.</p>
-</div></section>` : ''}
+</section>` : ''}
 ${p.garanties ? `<section class="large bloc duo">
-  <h2>Ce à quoi nous nous engageons</h2>
-  <dl>${p.garanties.map(([t, d]) => `<div><dt>${h(t)}</dt><dd>${h(d)}</dd></div>`).join('')}</dl>
+  <h2>Nos engagements</h2>
+  ${definitions(p.garanties)}
 </section>` : ''}
 ${formulaire}`;
 
-const pageServices = `<section class="large entete">
+const pageServices = `<section class="large ouverture">
   <h1>Sur mesure, formation et suivi</h1>
   <p class="chapeau">Des prestations à choisir ou à combiner. Les prix sont indicatifs : le chiffrage exact se fait après un échange.</p>
 </section>
-${services.map((s, i) => `<section id="${s.id}"${i % 2 ? '' : ' class="teinte"'}><div class="large bloc service">
+${services.map((s) => `<section id="${s.id}" class="large bloc duo">
   <div><h2>${h(s.nom)}</h2><p>${h(s.resume)}</p><p><a href="?sujet=${s.id}#contact">Demander un devis</a></p></div>
-  <div><ul class="offres">${s.offres.map((o) => `<li><h3>${h(o.nom)}</h3><p class="tarif"><b>${h(o.prix)}</b> ${h(o.unite)}</p><p>${h(o.texte)}</p></li>`).join('')}</ul>${s.note ? `<p class="note">${h(s.note)}</p>` : ''}</div>
-</div></section>`).join('\n')}
+  <div><ul class="offres">${s.offres.map((o) => `<li><div><h3>${h(o.nom)}</h3><p>${h(o.texte)}</p></div><p class="tarif"><b>${h(o.prix)}</b> ${h(o.unite)}</p></li>`).join('')}</ul>${s.note ? `<p class="note">${h(s.note)}</p>` : ''}</div>
+</section>`).join('\n')}
 <p class="large note bas">Prix HT. ${h(e.tva)}. Déplacement : 0,65 € par kilomètre.</p>
 ${formulaire}`;
 
@@ -177,7 +163,7 @@ const mentions = texte('Mentions légales', `
 <h2>Hébergement</h2>
 <p>Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis.</p>
 <h2>Propriété</h2>
-<p>Le nom Voltis, le logo et les contenus de ce site appartiennent à ${e.nom}. Google, Microsoft, Excel et Power BI sont des marques de leurs propriétaires respectifs. Polices Piazzolla et Public Sans, sous licence SIL Open Font.</p>`);
+<p>Le nom Voltis, le logo et les contenus de ce site appartiennent à ${e.nom}. Google, Microsoft, Excel et Power BI sont des marques de leurs propriétaires respectifs. Police Public Sans, sous licence SIL Open Font.</p>`);
 
 const confidentialite = texte('Confidentialité', `
 <p>Cette page concerne le site vitrine. L’application Voltis a <a href="${e.application}/confidentialite">sa propre politique</a>.</p>

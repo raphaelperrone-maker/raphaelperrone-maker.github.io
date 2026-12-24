@@ -8,7 +8,7 @@ Site statique (HTML et CSS, sans dépendance) et une fonction serveur pour le fo
 | `contenu/services.mjs` | Prestations et tarifs |
 | `contenu/entreprise.mjs` | Coordonnées et mentions |
 | `build.mjs` | Assemble les pages dans `dist/` |
-| `statique/` | Style, script, polices, icônes |
+| `statique/` | Style, script, police, icônes, captures d'écran |
 | `api/contact.js` | Envoie le formulaire par Resend |
 
 ```bash
@@ -18,7 +18,7 @@ npm test        # teste le formulaire
 
 ## Ajouter un produit
 
-Dans `contenu/produits.mjs`, ajouter un objet au tableau. Seuls `id`, `nom`, `titre`, `resume`, `prixDepart` et `fonctions` sont obligatoires ; `sujet`, `lien`, `demo`, `formules` (avec `noteFormules`) et `garanties` sont facultatifs. La ligne d'accueil, la page `/produits/<id>`, le choix du formulaire et le plan du site suivent.
+Dans `contenu/produits.mjs`, ajouter un objet au tableau. Seuls `id`, `nom`, `titre`, `resume`, `prixDepart` et `fonctions` sont obligatoires ; `sujet`, `lien`, `captures`, `formules` (avec `noteFormules`) et `garanties` sont facultatifs. La ligne d'accueil, la page `/produits/<id>`, le choix du formulaire et le plan du site suivent.
 
 ```js
 {

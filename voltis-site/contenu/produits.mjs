@@ -10,7 +10,11 @@ export const produits = [
     resume: 'Une application qui lit vos mails, prépare vos réponses, vos devis et vos factures, et tient votre agenda. Vous relisez, vous validez.',
     prixDepart: '100 € HT / mois',
     lien: { texte: "Ouvrir l'application", url: 'https://app.voltissolutions.org' },
-    demo: 'a-valider', // illustration dessinée dans build.mjs ; à omettre s'il n'y en a pas
+    // Vraies captures de l'application, avec des données inventées. La première illustre aussi l'accueil. À omettre s'il n'y en a pas.
+    captures: [
+      { fichier: 'a-valider', description: "Écran « À valider » : une réponse à un client, prête à être envoyée, modifiée ou ignorée", legende: 'Les mails préparés attendent votre accord avant de partir. Données fictives.' },
+      { fichier: 'documents', description: "Écran « Devis et factures » : liste des devis et factures avec leur montant et leur état", legende: 'Devis et factures, avec ce qu’il reste à envoyer ou à encaisser. Données fictives.' },
+    ],
     fonctions: [
       ['Mails', 'Il résume ce qui est arrivé, prépare les brouillons de réponse et range dans vos dossiers.'],
       ['Devis et factures', 'Il chiffre à partir de vos tarifs, calcule la TVA et les acomptes, et dépose les documents validés dans votre Drive.'],
