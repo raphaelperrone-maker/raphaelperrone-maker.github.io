@@ -27,11 +27,11 @@ export const produits = [
       { nom: 'Base', prix: '350 €', contenu: ['Tout ce que fait la formule Mails', 'Devis et factures à partir de vos tarifs', 'Suivi des devis et des factures à encaisser', 'Agenda : disponibilités et rendez-vous'] },
       { nom: 'Complet', prix: '550 €', contenu: ['Tout ce que fait la formule Base', "Rapports d'intervention avec photos", 'Un modèle de rapport par métier, ou le vôtre', 'Signature du client sur l’écran'] },
     ],
-    noteFormules: 'Prix HT, par compte et par mois. 10 % de moins en payant à l’année ; 30 % de moins sur chaque compte supplémentaire d’une même entreprise. En formule Complet, un compte technicien (planning et rapports, sans boîte mail) coûte 100 € HT par mois, sans cette remise. Chaque formule comprend un volume mensuel d’assistant.',
+    noteFormules: 'Prix HT, par compte et par mois. 10 % de moins en payant à l’année ; 30 % de moins sur chaque compte supplémentaire d’une même entreprise. En formule Complet, un compte technicien (planning et rapports, sans boîte mail) coûte 100 € HT par mois, sans cette remise. L’usage de l’assistant est plafonné, avec un volume mensuel propre à chaque formule.',
     garanties: [
       ['Vous gardez la main', "Aucun mail ne part sans votre validation, sauf si vous activez vous-même l'autonomie totale. Un devis ou une facture est toujours validé par vous."],
       ['Vos données restent les vôtres', "Elles ne sont ni vendues, ni utilisées pour de la publicité, ni pour entraîner une intelligence artificielle. La base de données est hébergée à Paris. Pour vous répondre, l'assistant transmet les éléments utiles à Claude, l'intelligence artificielle d'Anthropic, aux États-Unis."],
-      ['Google ou Microsoft', 'Vous choisissez ce que vous connectez : boîte mail, agenda, Drive. Vous déconnectez un service quand vous voulez.'],
+      ['Google ou Microsoft', 'Vous choisissez ce que vous connectez : boîte mail, agenda, Drive. Vous déconnectez un service quand vous voulez. L’application est validée par Microsoft ; sa vérification officielle par Google est en cours.'],
     ],
   },
 ];

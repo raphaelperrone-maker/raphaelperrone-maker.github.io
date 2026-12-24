@@ -19,8 +19,8 @@ a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--vert); outline-offset: 3px; }
 .large { padding-inline: var(--marge); }
 .bloc { padding-block: clamp(48px, 6vw, 80px); }
-.bloc + .bloc, .capture + .bloc { position: relative; }
-.bloc + .bloc::before { content: ''; position: absolute; top: 0; left: var(--marge); right: var(--marge); border-top: 1px solid var(--trait); }
+.bloc + .bloc, .capture + .bloc, .trait { position: relative; }
+.bloc + .bloc::before, .trait::before { content: ''; position: absolute; top: 0; left: var(--marge); right: var(--marge); border-top: 1px solid var(--trait); }
 .chapeau { font-size: 1.125rem; color: var(--attenue); max-width: 58ch; margin-top: 16px; }
 .note { font-size: .875rem; color: var(--attenue); max-width: 80ch; margin-top: 24px; }
 .evitement { position: absolute; left: -999px; } .evitement:focus { left: 12px; top: 12px; background: var(--fond); padding: 10px; z-index: 3; }
@@ -37,6 +37,7 @@ a:hover { text-decoration-thickness: 2px; }
 .marque img { border-radius: 7px; } .marque small { font-size: 1em; font-weight: 400; color: var(--attenue); }
 .tete nav { display: flex; align-items: center; gap: 28px; font-size: .95rem; }
 .tete nav a, .pied nav a { color: var(--encre); text-decoration: none; padding-block: 10px; } .tete nav a:hover, .pied nav a:hover { text-decoration: underline; }
+.tete nav [aria-current] { text-decoration: underline; text-decoration-color: var(--vert); text-decoration-thickness: 2px; text-underline-offset: .5em; }
 .tete .client { padding-left: 28px; border-left: 1px solid var(--trait); }
 
 .ouverture { padding-block: clamp(48px, 7vw, 88px) clamp(36px, 4.5vw, 56px); }
@@ -50,6 +51,8 @@ article.duo h3 { font-size: 1.2rem; } .duo > div:first-child p { margin-top: 12p
 dl > div { display: grid; grid-template-columns: 3fr 6fr; gap: 2px 24px; padding-block: 16px; border-bottom: 1px solid var(--trait); }
 dl > div:first-child { padding-top: 2px; } dl > div:last-child { border: 0; padding-bottom: 0; }
 dt { font-weight: 600; } dd { color: var(--attenue); }
+
+.recit { max-width: 62ch; } .recit p + p { margin-top: 16px; }
 
 .services { margin-top: 28px; }
 .services a { display: grid; grid-template-columns: 4fr 7fr 3fr; gap: 2px 32px; align-items: baseline; padding-block: 18px; border-top: 1px solid var(--trait); color: inherit; text-decoration: none; }
@@ -89,7 +92,7 @@ select { appearance: none; padding-right: 36px; background: var(--fond) url("dat
 .texte { padding-block: clamp(40px, 6vw, 72px); } .texte > * { max-width: 68ch; } .texte h2 { font-size: 1.2rem; margin-top: 32px; } .texte p { margin-top: 12px; }
 
 /* Première ligne de droite sur la ligne de base du titre de gauche */
-@media (min-width: 861px) { .offres li:first-child { padding-top: 9px; } section.duo dl > div:first-child { padding-top: 6px; } .contact form { padding-top: 7px; } }
+@media (min-width: 861px) { .offres li:first-child { padding-top: 9px; } section.duo dl > div:first-child, .recit { padding-top: 6px; } .contact form { padding-top: 7px; } }
 @media (max-width: 860px) {
   .duo, .contact > div, .formules, .etapes, .services a { grid-template-columns: 1fr; }
   .formules article + article { border-left: 0; border-top: 1px solid var(--trait); }
@@ -99,6 +102,6 @@ select { appearance: none; padding-right: 36px; background: var(--fond) url("dat
   .deux, .offres li, dl > div { grid-template-columns: 1fr; } .tarif { text-align: left; margin-top: 8px; }
   .pied > div { grid-template-columns: 1fr; gap: 20px; }
   .tete { position: static; } html { scroll-padding-top: 16px; }
-  .tete nav { width: 100%; justify-content: space-between; gap: 12px; } .tete .client { padding-left: 0; border: 0; }
+  .tete nav { width: 100%; justify-content: space-between; gap: 12px; } .tete > div { position: relative; } .tete .client { position: absolute; top: 4px; right: 20px; padding-left: 0; border: 0; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

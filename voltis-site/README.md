@@ -6,7 +6,7 @@ Site statique (HTML et CSS, sans dépendance) et une fonction serveur pour le fo
 |---|---|
 | `contenu/produits.mjs` | **Le catalogue** : un objet par produit |
 | `contenu/services.mjs` | Prestations et tarifs |
-| `contenu/entreprise.mjs` | Coordonnées et mentions |
+| `contenu/entreprise.mjs` | Coordonnées, mentions et récit de l'entreprise (dont le nombre de clients) |
 | `build.mjs` | Assemble les pages dans `dist/` |
 | `statique/` | Style, script, police, icônes, captures d'écran |
 | `api/contact.js` | Envoie le formulaire par Resend |

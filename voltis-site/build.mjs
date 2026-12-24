@@ -1,7 +1,7 @@
 // Fabrique le site : lit contenu/*.mjs, écrit des pages HTML dans dist/. Aucune dépendance.
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { entreprise as e } from './contenu/entreprise.mjs';
+import { entreprise as e, histoire } from './contenu/entreprise.mjs';
 import { produits } from './contenu/produits.mjs';
 import { services } from './contenu/services.mjs';
 import { sujets } from './contenu/sujets.mjs';
@@ -27,7 +27,11 @@ ${index ? `<link rel="canonical" href="${e.site}${chemin}">` : '<meta name="robo
 <meta property="og:description" content="${h(description)}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
-<meta property="og:image" content="${e.site}/icon-512.png">
+<meta property="og:image" content="${e.site}/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="${e.site}${chemin}">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -38,7 +42,7 @@ ${index ? `<link rel="canonical" href="${e.site}${chemin}">` : '<meta name="robo
 <a class="evitement" href="#contenu">Aller au contenu</a>
 <header class="tete"><div class="large">
   ${marque}
-  <nav aria-label="Menu principal"><a href="/#produits">Produits</a><a href="/services">Services</a><a href="/#contact">Contact</a><a class="client" href="${e.application}">Espace client</a></nav>
+  <nav aria-label="Menu principal">${[['/#produits', 'Produits'], ['/services', 'Services'], ['/entreprise', 'Entreprise']].map(([l, n]) => `<a href="${l}"${l === chemin || (l === '/#produits' && chemin.startsWith('/produits/')) ? ` aria-current="${l === chemin ? 'page' : 'true'}"` : ''}>${n}</a>`).join('')}<a href="/#contact">Contact</a><a class="client" href="${e.application}">Espace client</a></nav>
 </div></header>
 <main id="contenu">
 ${corps.replace(/>[^<]+</g, insecables)}
@@ -46,7 +50,7 @@ ${corps.replace(/>[^<]+</g, insecables)}
 <footer class="pied">
   <div class="large">
     <div>${marque}<p>${h(e.accroche)}</p></div>
-    <nav aria-label="Pied de page"><a href="/#produits">Produits</a><a href="/services">Services</a><a href="${e.application}">Espace client</a></nav>
+    <nav aria-label="Pied de page"><a href="/#produits">Produits</a><a href="/services">Services</a><a href="/entreprise">Entreprise</a><a href="${e.application}">Espace client</a></nav>
     <p><a href="mailto:${e.mail}">${e.mail}</a><a href="${tel}">${e.telephone}</a></p>
     <nav aria-label="Informations légales"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a></nav>
   </div>
@@ -93,6 +97,7 @@ const accueil = `<section class="large ouverture">
   <h1>${h(e.accroche)}</h1>
   <p class="chapeau">Voltis Solutions conçoit des outils qui prennent en charge les tâches répétitives des artisans, TPE et PME, et forme vos équipes à s’en servir.</p>
   <p class="actions"><a class="bouton" href="/#contact">Nous contacter</a><a class="bouton creux" href="/#produits">Voir ${produits.length > 1 ? 'les produits' : 'le produit'}</a></p>
+  <p class="note"><a href="/entreprise">${h(histoire.confiance)}</a></p>
 </section>
 ${vitrine ? capture(vitrine, true) : ''}
 
@@ -120,6 +125,29 @@ ${vitrine ? capture(vitrine, true) : ''}
     <li><h3>Un devis</h3><p>Le périmètre et le prix sont écrits avant de commencer. Le devis reste valable 30 jours.</p></li>
     <li><h3>La mise en place</h3><p>L’outil est installé et vos équipes sont formées sur leurs propres cas. Le suivi dans la durée est une option.</p></li>
   </ol>
+</section>
+
+<section class="large bloc duo">
+  <div><h2>L’entreprise</h2><p>${h(histoire.resume)}</p><p><a href="/entreprise">Découvrir l’entreprise</a></p></div>
+  ${definitions(histoire.reperes)}
+</section>
+${formulaire}`;
+
+const pageEntreprise = `<section class="large ouverture">
+  <h1>${h(histoire.titre)}</h1>
+  <p class="chapeau">${h(histoire.resume)}</p>
+</section>
+<section class="large bloc duo trait">
+  <h2>Notre histoire</h2>
+  <div class="recit">${histoire.recit.map((p) => `<p>${h(p)}</p>`).join('')}</div>
+</section>
+<section class="large bloc duo">
+  <h2>Repères</h2>
+  ${definitions(histoire.reperes.slice(1))}
+</section>
+<section class="large bloc duo">
+  <h2>Notre façon de travailler</h2>
+  ${definitions(histoire.principes)}
 </section>
 ${formulaire}`;
 
@@ -149,7 +177,7 @@ const pageServices = `<section class="large ouverture">
   <h1>Sur mesure, formation et suivi</h1>
   <p class="chapeau">Des prestations à choisir ou à combiner. Les prix sont indicatifs : le chiffrage exact se fait après un échange.</p>
 </section>
-${services.map((s) => `<section id="${s.id}" class="large bloc duo">
+${services.map((s, i) => `<section id="${s.id}" class="large bloc duo${i ? '' : ' trait'}">
   <div><h2>${h(s.nom)}</h2><p>${h(s.resume)}</p><p><a href="?sujet=${s.id}#contact">Demander un devis</a></p></div>
   <div><ul class="offres">${s.offres.map((o) => `<li><div><h3>${h(o.nom)}</h3><p>${h(o.texte)}</p></div><p class="tarif"><b>${h(o.prix)}</b> ${h(o.unite)}</p></li>`).join('')}</ul>${s.note ? `<p class="note">${h(s.note)}</p>` : ''}</div>
 </section>`).join('\n')}
@@ -160,7 +188,7 @@ const texte = (titre, corps) => `<article class="large texte"><h1>${titre}</h1>$
 
 const mentions = texte('Mentions légales', `
 <h2>Éditeur</h2>
-<p>${e.nom}, ${h(e.forme)}<br>${h(e.adresse)}<br>SIRET ${e.siret} · APE ${e.ape}<br>Dispensée d’immatriculation au RCS et au RM<br>${h(e.tva)}</p>
+<p>${e.nom}, ${h(e.forme)}<br>${h(e.adresse)}<br>SIRET ${e.siret} · APE ${e.ape}<br>${h(e.tva)}</p>
 <p>Mail : <a href="mailto:${e.mail}">${e.mail}</a><br>Téléphone : <a href="${tel}">${e.telephone}</a><br>Directeur de la publication : ${e.responsable}</p>
 <h2>Hébergement</h2>
 <p>Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis.</p>
@@ -184,6 +212,7 @@ const pages = [
   { chemin: '/', titre: `${e.nom} : ${e.accroche.toLowerCase()}`, description: 'Application, outils sur mesure, formation et conseil pour automatiser les tâches répétitives des artisans, TPE et PME.', corps: accueil },
   { chemin: '/services', titre: `Services et tarifs · ${e.nom}`, description: "Formation à l'IA, Excel et Power BI, développement sur mesure, conseil, suivi et maintenance : prestations et tarifs.", corps: pageServices },
   ...produits.map((p) => ({ chemin: `/produits/${p.id}`, titre: `${p.nom} · ${e.nom}`, description: p.resume, corps: pageProduit(p) })),
+  { chemin: '/entreprise', titre: `L’entreprise · ${e.nom}`, description: histoire.resume, corps: pageEntreprise },
   { chemin: '/mentions-legales', titre: `Mentions légales · ${e.nom}`, description: 'Éditeur et hébergeur du site.', corps: mentions },
   { chemin: '/confidentialite', titre: `Confidentialité · ${e.nom}`, description: 'Ce que devient votre message de contact.', corps: confidentialite },
   { chemin: '/merci', titre: `Message envoyé · ${e.nom}`, description: 'Message envoyé.', index: false, corps: texte('Message envoyé', '<p>Merci, nous vous répondons par mail.</p><p><a href="/">Revenir à l’accueil</a></p>') },
