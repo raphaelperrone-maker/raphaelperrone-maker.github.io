@@ -30,7 +30,11 @@ test('sans script, le visiteur arrive sur la page de remerciement', async () => 
   assert.equal(r.status, 303); assert.equal(r.headers.get('location'), '/merci');
 });
 test('une saisie incomplète est refusée sans envoi', async () => {
-  for (const c of [{ nom: ' ' }, { mail: 'jeanne' }, { mail: 'a@b.fr, c@d.fr' }, { message: 'court' }]) assert.equal((await envoyer(c)).status, 400);
+  for (const c of [{ nom: ' ' }, { mail: 'jeanne' }, { mail: 'a@b.fr, c@d.fr' }, { message: 'court' }]) {
+    const r = await envoyer(c);
+    assert.equal(r.status, 400);
+    assert.equal((await r.json()).champ, Object.keys(c)[0]); // la page y place le curseur
+  }
   assert.equal(envois.length, 0);
 });
 test('robot et site étranger : rien ne part', async () => {

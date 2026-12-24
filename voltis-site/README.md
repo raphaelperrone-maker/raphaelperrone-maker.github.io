@@ -35,7 +35,7 @@ Les prix de l'application doivent rester identiques à ceux de `web/lib/plans.ts
 
 ## Mise en ligne
 
-1. **Vercel** : nouveau projet depuis ce dépôt, **Root Directory** = `voltis-site`. Projet distinct de `voltis-app`.
+1. **Vercel** : projet `voltis-site` (créé), relié à ce dépôt, **Root Directory** = `voltis-site`. Chaque envoi sur `main` met à jour la production.
 2. **Variables** (Settings > Environment Variables, Production) : `RESEND_API_KEY` (une clé propre au site, limitée à l'envoi) et `MAIL_FROM` (voir `.env.example`). L'expéditeur doit être sur le domaine vérifié chez Resend, `app.voltissolutions.org`.
 3. Essayer le formulaire sur l'adresse `*.vercel.app`.
 4. **Domaine** : dans Vercel, ajouter `www.voltissolutions.org` (principal) et `voltissolutions.org` (redirigé vers `www`). Vercel affiche les enregistrements à créer.

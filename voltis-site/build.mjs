@@ -8,7 +8,9 @@ import { sujets } from './contenu/sujets.mjs';
 
 const racine = import.meta.dirname, sortie = join(racine, 'dist');
 const h = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
-  .replace(/'/g, '’').replace(/ (?=[:;?!€%»])|(?<=«) |(?<=\d) (?=\d{3}\b|à \d)|(?<=\d à) (?=\d)/g, '\u00a0'); // espaces insécables à la française
+  .replace(/'/g, '’');
+// Espaces insécables à la française, appliquées au texte des pages (jamais aux balises).
+const insecables = (t) => t.replace(/ (?=[:;?!€%»])|(?<=«) |(?<=\d) (?=\d{3}\b|à \d)|(?<=\d à) (?=\d)/g, '\u00a0');
 const tel = `tel:+33${e.telephone.replace(/\s/g, '').slice(1)}`;
 
 const marque = `<a class="marque" href="/"><img src="/icon.svg" alt="" width="32" height="32"><span>Voltis <small>Solutions</small></span></a>`;
@@ -39,13 +41,13 @@ ${index ? `<link rel="canonical" href="${e.site}${chemin}">` : '<meta name="robo
   <nav aria-label="Menu principal"><a href="/#produits">Produits</a><a href="/services">Services</a><a href="/#contact">Contact</a><a class="client" href="${e.application}">Espace client</a></nav>
 </div></header>
 <main id="contenu">
-${corps}
+${corps.replace(/>[^<]+</g, insecables)}
 </main>
 <footer class="pied">
   <div class="large">
     <div>${marque}<p>${h(e.accroche)}</p></div>
     <nav aria-label="Pied de page"><a href="/#produits">Produits</a><a href="/services">Services</a><a href="${e.application}">Espace client</a></nav>
-    <p><a href="mailto:${e.mail}">${e.mail}</a><br><a href="${tel}">${e.telephone}</a></p>
+    <p><a href="mailto:${e.mail}">${e.mail}</a><a href="${tel}">${e.telephone}</a></p>
     <nav aria-label="Informations légales"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a></nav>
   </div>
 </footer>
@@ -99,7 +101,7 @@ ${vitrine ? capture(vitrine, true) : ''}
   ${produits.map((p) => `<article class="duo">
     <div><h3>${h(p.nom)}</h3><p>${h(p.resume)}</p>
       <p class="prix">À partir de ${h(p.prixDepart)}</p>
-      <p><a href="/produits/${p.id}">Fonctions et formules de ${h(p.nom)}</a></p></div>
+      <p><a href="/produits/${p.id}">${p.formules ? 'Fonctions et formules' : 'Fonctions'} de ${h(p.nom)}</a></p></div>
     ${definitions(p.fonctions)}
   </article>`).join('\n')}
 </section>
@@ -124,7 +126,7 @@ ${formulaire}`;
 const pageProduit = (p) => `<section class="large ouverture">
   <h1>${h(p.titre)}</h1>
   <p class="chapeau">${h(p.resume)}</p>
-  <p class="actions">${p.lien ? `<a class="bouton" href="${p.lien.url}">${h(p.lien.texte)}</a>` : ''}<a class="bouton creux" href="?sujet=${p.id}#contact">Poser une question</a></p>
+  <p class="actions"><a class="bouton" href="?sujet=${p.id}#contact">Nous contacter</a>${p.lien ? `<a class="bouton creux" href="${p.lien.url}">${h(p.lien.texte)}</a>` : ''}</p>
 </section>
 ${p.captures ? capture(p.captures[0], true) : ''}
 <section class="large bloc duo">

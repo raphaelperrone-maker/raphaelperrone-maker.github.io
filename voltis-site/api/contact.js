@@ -5,7 +5,7 @@ import { sujets } from '../contenu/sujets.mjs';
 
 const ligne = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
-/** Nettoie et vérifie la saisie. Renvoie { erreur } ou { demande }. */
+/** Nettoie et vérifie la saisie. Renvoie { erreur, champ } ou { demande }. */
 export function verifier(champs) {
   const d = {
     nom: ligne(champs.get('nom'), 100),
@@ -15,9 +15,9 @@ export function verifier(champs) {
     sujet: ligne(champs.get('sujet'), 60),
     message: String(champs.get('message') ?? '').trim().slice(0, 4000),
   };
-  if (!d.nom) return { erreur: 'Indiquez votre nom.' };
-  if (!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]{2,}$/.test(d.mail)) return { erreur: 'Vérifiez votre adresse mail, par exemple nom@entreprise.fr.' };
-  if (d.message.length < 10) return { erreur: 'Décrivez votre besoin en une phrase au moins.' };
+  if (!d.nom) return { erreur: 'Indiquez votre nom.', champ: 'nom' };
+  if (!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]{2,}$/.test(d.mail)) return { erreur: 'Vérifiez votre adresse mail, par exemple nom@entreprise.fr.', champ: 'mail' };
+  if (d.message.length < 10) return { erreur: 'Décrivez votre besoin en une phrase au moins.', champ: 'message' };
   d.sujet = sujets.find((s) => s.id === d.sujet)?.nom ?? 'Autre demande';
   return { demande: d };
 }
@@ -28,7 +28,7 @@ export async function POST(request) {
   // Le script de la page demande du JSON ; sans script, le navigateur reçoit une vraie page.
   const json = (request.headers.get('accept') ?? '').includes('application/json');
   const succes = () => json ? Response.json({ ok: true }) : new Response(null, { status: 303, headers: { Location: '/merci' } });
-  const echec = (status, erreur) => json ? Response.json({ erreur }, { status }) : new Response(page(erreur), { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  const echec = (status, erreur, champ) => json ? Response.json({ erreur, champ }, { status }) : new Response(page(erreur), { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   const secours = `Le message n'est pas parti. Écrivez-nous à ${entreprise.mail} ou appelez le ${entreprise.telephone}.`;
 
   // Un formulaire posé sur un autre site ne doit pas pouvoir utiliser le nôtre.
@@ -42,8 +42,8 @@ export async function POST(request) {
   try { champs = await request.formData(); } catch { return echec(400, 'Le formulaire est illisible. Rechargez la page et réessayez.'); }
   if (champs.get('site')) return succes(); // champ invisible rempli : c'est un robot, on ne le lui dit pas
 
-  const { erreur, demande: d } = verifier(champs);
-  if (erreur) return echec(400, erreur);
+  const { erreur, champ, demande: d } = verifier(champs);
+  if (erreur) return echec(400, erreur, champ);
 
   const cle = process.env.RESEND_API_KEY;
   if (!cle) { console.error('RESEND_API_KEY absente : message non envoyé.'); return echec(503, secours); }
