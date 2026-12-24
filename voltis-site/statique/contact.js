@@ -18,11 +18,11 @@ form.addEventListener('submit', async (ev) => {
     if (!r.ok) throw new Error(erreur);
     form.reset();
     etat.classList.add('ok');
-    etat.textContent = 'Message envoyé. Nous vous répondons par mail.';
+    etat.textContent = 'Message envoyé. Nous vous répondrons à l’adresse mail indiquée.';
   } catch (e) {
     etat.classList.add('erreur');
     // TypeError ou SyntaxError : réseau coupé ou réponse illisible, leur texte n'aiderait pas le visiteur.
-    etat.textContent = e.constructor === Error && e.message ? e.message : "Le message n'est pas parti. Vérifiez votre connexion, ou écrivez-nous directement.";
+    etat.textContent = e.constructor === Error && e.message ? e.message : 'Votre message n’est pas parti. Vérifiez votre connexion ou écrivez-nous directement par mail.';
   }
   bouton.ariaDisabled = null;
 });

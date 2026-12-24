@@ -16,9 +16,9 @@ export function verifier(champs) {
     message: String(champs.get('message') ?? '').trim().slice(0, 4000),
   };
   if (!d.nom) return { erreur: 'Indiquez votre nom.', champ: 'nom' };
-  if (!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]{2,}$/.test(d.mail)) return { erreur: 'Vérifiez votre adresse mail, par exemple nom@entreprise.fr.', champ: 'mail' };
+  if (!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]{2,}$/.test(d.mail)) return { erreur: 'Vérifiez votre adresse mail. Format attendu : nom@entreprise.fr.', champ: 'mail' };
   if (d.message.length < 10) return { erreur: 'Décrivez votre besoin en une phrase au moins.', champ: 'message' };
-  d.sujet = sujets.find((s) => s.id === d.sujet)?.nom ?? 'Autre demande';
+  d.sujet = sujets.find((s) => s.id === d.sujet)?.nom ?? 'Sujet non précisé';
   return { demande: d };
 }
 
@@ -29,17 +29,17 @@ export async function POST(request) {
   const json = (request.headers.get('accept') ?? '').includes('application/json');
   const succes = () => json ? Response.json({ ok: true }) : new Response(null, { status: 303, headers: { Location: '/merci' } });
   const echec = (status, erreur, champ) => json ? Response.json({ erreur, champ }, { status }) : new Response(page(erreur), { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
-  const secours = `Le message n'est pas parti. Écrivez-nous à ${entreprise.mail} ou appelez le ${entreprise.telephone}.`;
+  const secours = `Votre message n’est pas parti. Écrivez-nous à ${entreprise.mail} ou appelez le ${entreprise.telephone}.`;
 
   // Un formulaire posé sur un autre site ne doit pas pouvoir utiliser le nôtre.
   const hote = request.headers.get('x-forwarded-host') ?? request.headers.get('host') ?? new URL(request.url).host;
   let origine = '';
   try { origine = new URL(request.headers.get('origin') ?? '').host; } catch { /* absente ou invalide : refusée juste après */ }
-  if (origine !== hote) return echec(403, 'Envoi refusé : utilisez le formulaire du site.');
-  if (Number(request.headers.get('content-length') ?? 0) > 20_000) return echec(413, 'Le message est trop long.');
+  if (origine !== hote) return echec(403, 'Votre message n’est pas parti. Envoyez-le depuis le formulaire du site.');
+  if (Number(request.headers.get('content-length') ?? 0) > 20_000) return echec(413, 'Votre message est trop long : 4 000 caractères au maximum.');
 
   let champs;
-  try { champs = await request.formData(); } catch { return echec(400, 'Le formulaire est illisible. Rechargez la page et réessayez.'); }
+  try { champs = await request.formData(); } catch { return echec(400, 'Votre message n’a pas pu être lu. Copiez votre texte, rechargez la page, puis réessayez.'); }
   if (champs.get('site')) return succes(); // champ invisible rempli : c'est un robot, on ne le lui dit pas
 
   const { erreur, champ, demande: d } = verifier(champs);

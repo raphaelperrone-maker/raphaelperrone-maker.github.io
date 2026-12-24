@@ -25,6 +25,10 @@ test('un message valide part vers Voltis, avec réponse au visiteur', async () =
   assert.match(corps.from, /@app\.voltissolutions\.org>/);
   assert.equal(corps.subject, 'Site : Conseil (Jeanne Martin)');
 });
+test('sans sujet choisi, le mail le dit', async () => {
+  assert.equal((await envoyer({ sujet: '' })).status, 200);
+  assert.equal(envois[0].corps.subject, 'Site : Sujet non précisé (Jeanne Martin)');
+});
 test('sans script, le visiteur arrive sur la page de remerciement', async () => {
   const r = await envoyer({}, { accept: 'text/html' });
   assert.equal(r.status, 303); assert.equal(r.headers.get('location'), '/merci');
