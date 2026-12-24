@@ -10,7 +10,7 @@ const racine = import.meta.dirname, sortie = join(racine, 'dist');
 const h = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
   .replace(/'/g, '’');
 // Espaces insécables à la française, appliquées au texte des pages (jamais aux balises).
-const insecables = (t) => t.replace(/ (?=[:;?!€%»])|(?<=«) |(?<=\d) (?=\d{3}\b|à \d)|(?<=\d à) (?=\d)/g, '\u00a0');
+const insecables = (t) => t.replace(/ (?=[:;?!€%»])|(?<=«) |(?<=\d) (?=\d{3}\b|à \d|jours?\b|h\b|comptes\b|personnes\b)|(?<=\d à|\d h|€) (?=\d|HT\b)/g, '\u00a0');
 const tel = `tel:+33${e.telephone.replace(/\s/g, '').slice(1)}`;
 
 const marque = `<a class="marque" href="/"><img src="/icon.svg" alt="" width="32" height="32"><span>Voltis <small>Solutions</small></span></a>`;
@@ -70,9 +70,9 @@ const formulaire = `<section class="contact" id="contact">
   <div class="large">
     <div>
       <h2>Parlons de votre besoin</h2>
-      <p>Décrivez ce qui vous prend du temps. Vous échangez directement avec la personne qui conçoit les outils.</p>
+      <p>Décrivez ce qui vous prend du temps. Vous échangez directement avec ${h(e.responsable)}, qui conçoit et installe les outils.</p>
       <p class="directs"><a href="mailto:${e.mail}">${e.mail}</a><a href="${tel}">${e.telephone}</a></p>
-      <p>${h(e.responsable)}<br>Violès, Vaucluse</p>
+      <p>Violès, Vaucluse<br>À distance ou dans vos locaux</p>
     </div>
     <form action="/api/contact" method="post">
       <div class="deux">
@@ -81,7 +81,7 @@ const formulaire = `<section class="contact" id="contact">
         <p><label for="mail">Adresse mail</label><input id="mail" name="mail" type="email" autocomplete="email" maxlength="120" required></p>
         <p><label for="telephone">Téléphone <small>(facultatif)</small></label><input id="telephone" name="telephone" type="tel" autocomplete="tel" maxlength="30"></p>
       </div>
-      <p><label for="sujet">Sujet</label><select id="sujet" name="sujet">${sujets.map((s) => `<option value="${s.id}">${h(s.nom)}</option>`).join('')}</select></p>
+      <p><label for="sujet">Sujet <small>(facultatif)</small></label><select id="sujet" name="sujet"><option value="">Choisir un sujet</option>${sujets.map((s) => `<option value="${s.id}">${h(s.nom)}</option>`).join('')}</select></p>
       <p><label for="message">Message</label><textarea id="message" name="message" rows="5" minlength="10" maxlength="4000" required></textarea></p>
       <p class="piege" aria-hidden="true"><label for="site">Ne pas remplir</label><input id="site" name="site" tabindex="-1" autocomplete="off"></p>
       <p><button class="bouton">Envoyer le message</button></p>
@@ -94,42 +94,42 @@ const formulaire = `<section class="contact" id="contact">
 
 const vitrine = produits.find((p) => p.captures)?.captures[0];
 const accueil = `<section class="large ouverture">
-  <h1>${h(e.accroche)}</h1>
-  <p class="chapeau">Voltis Solutions conçoit des outils qui prennent en charge les tâches répétitives des artisans, TPE et PME, et forme vos équipes à s’en servir.</p>
-  <p class="actions"><a class="bouton" href="/#contact">Nous contacter</a><a class="bouton creux" href="/#produits">Voir ${produits.length > 1 ? 'les produits' : 'le produit'}</a></p>
-  <p class="note"><a href="/entreprise">${h(histoire.confiance)}</a></p>
+  <h1>Des outils qui préparent vos mails, vos devis et vos factures</h1>
+  <p class="chapeau">Voltis Solutions conçoit l’application Voltis et des outils sur mesure pour les artisans, TPE et PME. Nous formons aussi vos équipes à s’en servir.</p>
+  <p class="actions"><a class="bouton" href="/#contact">Nous contacter</a>${produits.length > 1 ? '<a class="bouton creux" href="/#produits">Voir les applications</a>' : `<a class="bouton creux" href="/produits/${produits[0].id}">Voir l’application</a>`}</p>
+  <p class="note">${produits.length === 1 && produits[0].essai ? `Application ${h(produits[0].nom)} : ${h(produits[0].essai.titre.toLowerCase())}. ` : ''}<a href="/entreprise">${h(histoire.confiance)}</a></p>
 </section>
 ${vitrine ? capture(vitrine, true) : ''}
 
 <section class="large bloc" id="produits">
-  <h2>${produits.length > 1 ? 'Nos produits' : 'Notre produit'}</h2>
+  <h2>${produits.length > 1 ? 'Nos applications' : 'Notre application'}</h2>
   ${produits.map((p) => `<article class="duo">
     <div><h3>${h(p.nom)}</h3><p>${h(p.resume)}</p>
-      <p class="prix">À partir de ${h(p.prixDepart)}</p>
+      <p class="prix">${h(p.prix)}.${p.essai ? ` ${h(p.essai.titre)}.` : ''}</p>
       <p><a href="/produits/${p.id}">${p.formules ? 'Fonctions et formules' : 'Fonctions'} de ${h(p.nom)}</a></p></div>
-    ${definitions(p.fonctions)}
+    ${definitions(p.fonctions.slice(0, 3))}
   </article>`).join('\n')}
 </section>
 
 <section class="large bloc" id="services">
-    <h2>Sur mesure, formation et suivi</h2>
-    <p class="chapeau">Quand un produit prêt à l’emploi ne suffit pas, nous partons de votre façon de travailler.</p>
+    <h2>Nos services</h2>
+    <p class="chapeau">Séparément ou ensemble, avec ou sans l’application Voltis.</p>
     <ul class="services">${services.map((s) => `<li><a href="/services#${s.id}"><h3>${h(s.nom)}</h3><p>${h(s.resume)}</p><span class="des">à partir de ${h(s.aPartirDe)}</span></a></li>`).join('')}</ul>
     <p class="note">Prix HT. ${h(e.tva)}.</p>
 </section>
 
 <section class="large bloc">
-  <h2>Comment ça se passe</h2>
+  <h2>Comment se déroule une prestation</h2>
   <ol class="etapes">
     <li><h3>Un échange</h3><p>Vous décrivez ce qui se répète dans vos journées. Nous vous disons ce qui peut être automatisé, et ce qui n’en vaut pas la peine.</p></li>
-    <li><h3>Un devis</h3><p>Le périmètre et le prix sont écrits avant de commencer. Le devis reste valable 30 jours.</p></li>
-    <li><h3>La mise en place</h3><p>L’outil est installé et vos équipes sont formées sur leurs propres cas. Le suivi dans la durée est une option.</p></li>
+    <li><h3>Un devis</h3><p>Ce qui sera fait et ce que vous paierez sont écrits avant le début du travail. Le devis est valable 30 jours.</p></li>
+    <li><h3>La mise en place</h3><p>Nous installons l’outil et formons vos équipes sur leurs propres cas. Le suivi dans la durée est facultatif.</p></li>
   </ol>
 </section>
 
 <section class="large bloc duo">
-  <div><h2>L’entreprise</h2><p>${h(histoire.resume)}</p><p><a href="/entreprise">Découvrir l’entreprise</a></p></div>
-  ${definitions(histoire.reperes)}
+  <div><h2>L’entreprise</h2><p><a href="/entreprise">Découvrir l’entreprise</a></p></div>
+  ${definitions(histoire.reperes.slice(0, 4))}
 </section>
 ${formulaire}`;
 
@@ -143,7 +143,7 @@ const pageEntreprise = `<section class="large ouverture">
 </section>
 <section class="large bloc duo">
   <h2>Repères</h2>
-  ${definitions(histoire.reperes.slice(1))}
+  ${definitions(histoire.reperes)}
 </section>
 <section class="large bloc duo">
   <h2>Notre façon de travailler</h2>
@@ -154,28 +154,33 @@ ${formulaire}`;
 const pageProduit = (p) => `<section class="large ouverture">
   <h1>${h(p.titre)}</h1>
   <p class="chapeau">${h(p.resume)}</p>
-  <p class="actions"><a class="bouton" href="?sujet=${p.id}#contact">Nous contacter</a>${p.lien ? `<a class="bouton creux" href="${p.lien.url}">${h(p.lien.texte)}</a>` : ''}</p>
+  <p class="actions">${p.essai ? `<a class="bouton" href="${p.essai.url}">Commencer l’essai gratuit</a>` : `<a class="bouton" href="?sujet=${p.id}#contact">Nous contacter</a>`}${p.formules ? '<a class="bouton creux" href="#formules">Voir les formules</a>' : ''}</p>
+  ${p.essai ? `<p class="note">${h(p.essai.titre)}. ${h(p.essai.note)}</p>` : ''}
 </section>
 ${p.captures ? capture(p.captures[0], true) : ''}
 <section class="large bloc duo">
-  <h2>Ce que fait ${h(p.nom)}</h2>
+  <div><h2>Ce que fait ${h(p.nom)}</h2>${p.formules ? '' : `<p class="prix">${h(p.prix)}.</p>`}</div>
   ${definitions(p.fonctions)}
 </section>
 ${(p.captures ?? []).slice(1).map((c) => capture(c)).join('\n')}
-${p.formules ? `<section class="large bloc">
-  <h2>Formules</h2>
-  <div class="formules">${p.formules.map((f) => `<article><h3>${h(f.nom)}</h3><p class="montant">${h(f.prix)} <small>HT / mois</small></p><ul>${f.contenu.map((c) => `<li>${h(c)}</li>`).join('')}</ul></article>`).join('')}</div>
-  <p class="note">${h(p.noteFormules)} ${h(e.tva)}.</p>
-</section>` : ''}
 ${p.garanties ? `<section class="large bloc duo">
-  <h2>Nos engagements</h2>
+  <div><h2>Contrôle et données</h2>${p.origine ? `<p>${h(p.origine)}</p>` : ''}</div>
   ${definitions(p.garanties)}
+</section>` : ''}
+${p.formules ? `<section class="large bloc" id="formules">
+  <h2>Formules</h2>
+  <div class="formules">${p.formules.map((f) => `<article><h3>${h(f.nom)}</h3><p class="montant">${h(f.prix)} <small>HT / mois / compte</small></p><ul>${f.contenu.map((c) => `<li>${h(c)}</li>`).join('')}</ul></article>`).join('')}</div>
+  <p class="note">${h(e.tva)}.${p.noteFormules ? ` ${h(p.noteFormules)}` : ''}${p.conditions ? ' <a href="#conditions">Voir les conditions</a>' : ''}</p>
+</section>` : ''}
+${p.conditions ? `<section class="large bloc duo" id="conditions">
+  <div><h2>Conditions</h2>${p.essai ? `<p><a href="${p.essai.url}">Commencer l’essai gratuit</a></p>` : ''}</div>
+  ${definitions(p.conditions)}
 </section>` : ''}
 ${formulaire}`;
 
 const pageServices = `<section class="large ouverture">
-  <h1>Sur mesure, formation et suivi</h1>
-  <p class="chapeau">Des prestations à choisir ou à combiner. Les prix sont indicatifs : le chiffrage exact se fait après un échange.</p>
+  <h1>Services et tarifs</h1>
+  <p class="chapeau">Des prestations à choisir ou à combiner. Après un échange, un devis écrit fixe le montant exact avant le début du travail.</p>
 </section>
 ${services.map((s, i) => `<section id="${s.id}" class="large bloc duo${i ? '' : ' trait'}">
   <div><h2>${h(s.nom)}</h2><p>${h(s.resume)}</p><p><a href="?sujet=${s.id}#contact">Demander un devis</a></p></div>
@@ -209,14 +214,14 @@ const confidentialite = texte('Confidentialité', `
 <p>Vous pouvez demander à consulter, corriger ou effacer vos données, limiter leur utilisation, vous y opposer ou les récupérer, en écrivant à <a href="mailto:${e.mail}">${e.mail}</a>. Vous pouvez aussi saisir la <a href="https://www.cnil.fr">CNIL</a>.</p>`);
 
 const pages = [
-  { chemin: '/', titre: `${e.nom} : ${e.accroche.toLowerCase()}`, description: 'Application, outils sur mesure, formation et conseil pour automatiser les tâches répétitives des artisans, TPE et PME.', corps: accueil },
+  { chemin: '/', titre: `${e.nom} : automatisation pour artisans, TPE et PME`, description: 'Application pour les mails, devis et factures, outils sur mesure, formation à l’IA et conseil pour artisans, TPE et PME. À distance ou dans vos locaux.', corps: accueil },
   { chemin: '/services', titre: `Services et tarifs · ${e.nom}`, description: "Formation à l'IA, Excel et Power BI, développement sur mesure, conseil, suivi et maintenance : prestations et tarifs.", corps: pageServices },
-  ...produits.map((p) => ({ chemin: `/produits/${p.id}`, titre: `${p.nom} · ${e.nom}`, description: p.resume, corps: pageProduit(p) })),
+  ...produits.map((p) => ({ chemin: `/produits/${p.id}`, titre: `${p.titrePage ?? p.nom} · ${e.nom}`, description: `${p.resume}${p.essai ? ` ${p.essai.titre}.` : ''}`, corps: pageProduit(p) })),
   { chemin: '/entreprise', titre: `L’entreprise · ${e.nom}`, description: histoire.resume, corps: pageEntreprise },
   { chemin: '/mentions-legales', titre: `Mentions légales · ${e.nom}`, description: 'Éditeur et hébergeur du site.', corps: mentions },
   { chemin: '/confidentialite', titre: `Confidentialité · ${e.nom}`, description: 'Ce que devient votre message de contact.', corps: confidentialite },
-  { chemin: '/merci', titre: `Message envoyé · ${e.nom}`, description: 'Message envoyé.', index: false, corps: texte('Message envoyé', '<p>Merci, nous vous répondons par mail.</p><p><a href="/">Revenir à l’accueil</a></p>') },
-  { chemin: '/404', titre: `Page introuvable · ${e.nom}`, description: 'Page introuvable.', index: false, corps: texte('Page introuvable', '<p>Cette adresse ne mène à rien.</p><p><a href="/">Aller à l’accueil</a></p>') },
+  { chemin: '/merci', titre: `Message envoyé · ${e.nom}`, description: 'Message envoyé.', index: false, corps: texte('Message envoyé', '<p>Merci. Nous vous répondrons à l’adresse mail indiquée.</p><p><a href="/">Retour à l’accueil</a></p>') },
+  { chemin: '/404', titre: `Page introuvable · ${e.nom}`, description: 'Page introuvable.', index: false, corps: texte('Page introuvable', '<p>Cette page n’existe pas ou a changé d’adresse.</p><p><a href="/">Retour à l’accueil</a></p>') },
 ];
 
 rmSync(sortie, { recursive: true, force: true });

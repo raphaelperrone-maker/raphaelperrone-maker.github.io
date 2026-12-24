@@ -18,7 +18,7 @@ npm test        # teste le formulaire
 
 ## Ajouter un produit
 
-Dans `contenu/produits.mjs`, ajouter un objet au tableau. Seuls `id`, `nom`, `titre`, `resume`, `prixDepart` et `fonctions` sont obligatoires ; `sujet`, `lien`, `captures`, `formules` (avec `noteFormules`) et `garanties` sont facultatifs. La ligne d'accueil, la page `/produits/<id>`, le choix du formulaire et le plan du site suivent.
+Dans `contenu/produits.mjs`, ajouter un objet au tableau. Seuls `id`, `nom`, `titre`, `resume`, `prix` et `fonctions` sont obligatoires ; `titrePage`, `sujet`, `essai`, `origine`, `captures`, `formules` (avec `noteFormules`), `conditions` et `garanties` sont facultatifs. `essai` demande `titre`, `note` et `url` ; `origine` ne s'affiche qu'avec `garanties`. L'accueil affiche les trois premières fonctions. La ligne d'accueil, la page `/produits/<id>`, le choix du formulaire et le plan du site suivent.
 
 ```js
 {
@@ -26,7 +26,7 @@ Dans `contenu/produits.mjs`, ajouter un objet au tableau. Seuls `id`, `nom`, `ti
   nom: 'Mon produit',
   titre: 'Ce que le produit apporte, en une phrase',
   resume: 'Deux phrases de présentation.',
-  prixDepart: '50 € HT / mois',
+  prix: '50 € HT par mois',
   fonctions: [['Première fonction', 'Ce qu’elle fait.']],
 },
 ```
