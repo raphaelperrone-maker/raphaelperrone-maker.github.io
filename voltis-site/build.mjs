@@ -1,0 +1,215 @@
+// Fabrique le site : lit contenu/*.mjs, écrit des pages HTML dans dist/. Aucune dépendance.
+import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { entreprise as e } from './contenu/entreprise.mjs';
+import { produits } from './contenu/produits.mjs';
+import { services } from './contenu/services.mjs';
+import { sujets } from './contenu/sujets.mjs';
+
+const racine = import.meta.dirname, sortie = join(racine, 'dist');
+const h = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+  .replace(/'/g, '’').replace(/ (?=[:;?!€%»])|(?<=«) |(?<=\d) (?=\d{3}\b)/g, '\u00a0'); // espaces insécables à la française
+const tel = `tel:+33${e.telephone.replace(/\s/g, '').slice(1)}`;
+
+const logo = `<svg viewBox="16 4 68 92" aria-hidden="true"><path d="M24 12 48 88M76 12 54 50H66L46 88"/></svg>`;
+const marque = `<a class="marque" href="/">${logo}<span>Voltis <small>Solutions</small></span></a>`;
+
+const gabarit = ({ chemin, titre, description, corps, index = true }) => `<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${h(titre)}</title>
+<meta name="description" content="${h(description)}">
+${index ? `<link rel="canonical" href="${e.site}${chemin}">` : '<meta name="robots" content="noindex">'}
+<meta property="og:title" content="${h(titre)}">
+<meta property="og:description" content="${h(description)}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="${e.site}/icon-512.png">
+<meta name="theme-color" content="#EFEAE0">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/polices/piazzolla.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="tete large">
+  ${marque}
+  <nav aria-label="Menu principal"><a href="/#produits">Produits</a><a href="/services">Services</a><a href="/#contact">Contact</a></nav>
+</header>
+<main id="contenu">
+${corps}
+</main>
+<footer class="pied">
+  <div class="large">
+    <div>${marque}<p>${h(e.accroche)}</p></div>
+    <nav aria-label="Pied de page"><a href="/#produits">Produits</a><a href="/services">Services</a><a href="${e.application}">Espace client</a></nav>
+    <p><a href="mailto:${e.mail}">${e.mail}</a><br><a href="${tel}">${e.telephone}</a></p>
+    <nav aria-label="Informations légales"><a href="/mentions-legales">Mentions légales</a><a href="/confidentialite">Confidentialité</a></nav>
+  </div>
+</footer>
+</body>
+</html>
+`;
+
+// Illustrations de produit, choisies par le champ « demo » du catalogue.
+const demos = {
+  'a-valider': `<figure class="scene">
+  <svg class="pistes" viewBox="0 0 600 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M0 70H130L175 115V520M600 60H470L430 100V0M600 430H520L480 470V520M0 380H70L110 420V520M300 0V60M600 250H540"/>
+    <g><circle cx="130" cy="70" r="5"/><circle cx="470" cy="60" r="5"/><circle cx="520" cy="430" r="5"/><circle cx="70" cy="380" r="5"/></g>
+  </svg>
+  <div class="ecran">
+    <p class="ecran-titre">À valider <b>2</b></p>
+    <div><strong>Réponse à Mme Martin</strong><p>Bonjour Madame, je peux passer jeudi à 14 h pour la fuite sous l’évier…</p><span class="b plein">Envoyer</span> <span class="b">Relire</span></div>
+    <div><strong>Envoi du devis à M. Durand</strong><p>Bonjour Monsieur, voici le devis pour le remplacement du chauffe-eau…</p><span class="b plein">Envoyer</span> <span class="b">Relire</span></div>
+  </div>
+  <figcaption>Exemple d’écran de l’application Voltis</figcaption>
+</figure>`,
+};
+
+const formulaire = `<section class="contact" id="contact">
+  <div class="large">
+    <div>
+      <h2>Parlons de votre besoin</h2>
+      <p>Décrivez ce qui vous prend du temps. Vous échangez directement avec la personne qui conçoit les outils.</p>
+      <p class="directs"><a href="mailto:${e.mail}">${e.mail}</a><a href="${tel}">${e.telephone}</a></p>
+      <p>${h(e.responsable)}<br>Violès, Vaucluse</p>
+    </div>
+    <form action="/api/contact" method="post">
+      <div class="deux">
+        <p><label for="nom">Nom</label><input id="nom" name="nom" autocomplete="name" maxlength="100" required></p>
+        <p><label for="societe">Société <small>(facultatif)</small></label><input id="societe" name="societe" autocomplete="organization" maxlength="100"></p>
+        <p><label for="mail">Adresse mail</label><input id="mail" name="mail" type="email" autocomplete="email" maxlength="120" required></p>
+        <p><label for="telephone">Téléphone <small>(facultatif)</small></label><input id="telephone" name="telephone" type="tel" autocomplete="tel" maxlength="30"></p>
+      </div>
+      <p><label for="sujet">Sujet</label><select id="sujet" name="sujet">${sujets.map((s) => `<option value="${s.id}">${h(s.nom)}</option>`).join('')}</select></p>
+      <p><label for="message">Message</label><textarea id="message" name="message" rows="5" minlength="10" maxlength="4000" required></textarea></p>
+      <p class="piege" aria-hidden="true"><label for="site">Ne pas remplir</label><input id="site" name="site" tabindex="-1" autocomplete="off"></p>
+      <p><button class="bouton">Envoyer le message</button></p>
+      <p class="etat" role="status"></p>
+      <p class="note">Ces informations servent uniquement à vous répondre. <a href="/confidentialite">Confidentialité</a></p>
+    </form>
+  </div>
+</section>
+<script src="/contact.js" defer></script>`;
+
+const accueil = `<section class="ouverture">
+  <div class="propos">
+    <h1>${h(e.accroche)}</h1>
+    <p class="chapeau">Voltis Solutions conçoit des outils qui prennent en charge les tâches répétitives des artisans, TPE et PME, et forme vos équipes à s’en servir.</p>
+    <p class="actions"><a class="bouton" href="/#produits">Voir nos produits</a><a class="bouton creux" href="/#contact">Nous contacter</a></p>
+  </div>
+  ${demos['a-valider']}
+</section>
+
+<section class="large bloc" id="produits">
+  <h2>${produits.length > 1 ? 'Nos produits' : 'Notre produit'}</h2>
+  ${produits.map((p) => `<article class="produit">
+    <div><h3><a href="/produits/${p.id}">${h(p.nom)}</a></h3><p class="chapeau">${h(p.resume)}</p>
+      <p class="prix">Dès ${h(p.prixDepart)}</p>
+      <p class="actions"><a class="bouton" href="/produits/${p.id}">Découvrir ${h(p.nom)}</a></p></div>
+    <dl>${p.fonctions.map(([t, d]) => `<div><dt>${h(t)}</dt><dd>${h(d)}</dd></div>`).join('')}</dl>
+  </article>`).join('\n')}
+</section>
+
+<section class="teinte" id="services">
+  <div class="large bloc">
+    <h2>Sur mesure, formation et suivi</h2>
+    <p class="chapeau">Quand un produit prêt à l’emploi ne suffit pas, nous partons de votre façon de travailler.</p>
+    <ul class="services">${services.map((s) => `<li><a href="/services#${s.id}"><h3>${h(s.nom)}</h3><p>${h(s.resume)}</p><span class="des">Dès ${h(s.aPartirDe)}</span></a></li>`).join('')}</ul>
+    <p class="note">Prix HT. ${h(e.tva)}.</p>
+  </div>
+</section>
+
+<section class="large bloc">
+  <h2>Comment ça se passe</h2>
+  <ol class="etapes">
+    <li><h3>Un échange</h3><p>Vous décrivez ce qui se répète dans vos journées. Nous vous disons ce qui peut être automatisé, et ce qui n’en vaut pas la peine.</p></li>
+    <li><h3>Un devis</h3><p>Le périmètre et le prix sont écrits avant de commencer. Le devis reste valable 30 jours.</p></li>
+    <li><h3>La mise en place</h3><p>L’outil est installé et vos équipes sont formées sur leurs propres cas. Le suivi dans la durée est une option.</p></li>
+  </ol>
+</section>
+${formulaire}`;
+
+const pageProduit = (p) => `<section class="ouverture${p.demo ? '' : ' seule'}">
+  <div class="propos">
+    <h1>${h(p.titre)}</h1>
+    <p class="chapeau">${h(p.resume)}</p>
+    <p class="actions">${p.lien ? `<a class="bouton" href="${p.lien.url}">${h(p.lien.texte)}</a>` : ''}<a class="bouton creux" href="?sujet=${p.id}#contact">Poser une question</a></p>
+  </div>
+  ${p.demo ? demos[p.demo] : ''}
+</section>
+<section class="large bloc duo">
+  <h2>Ce que fait ${h(p.nom)}</h2>
+  <dl>${p.fonctions.map(([t, d]) => `<div><dt>${h(t)}</dt><dd>${h(d)}</dd></div>`).join('')}</dl>
+</section>
+${p.formules ? `<section class="teinte"><div class="large bloc">
+  <h2>Formules</h2>
+  <div class="formules">${p.formules.map((f) => `<article><h3>${h(f.nom)}</h3><p class="montant">${h(f.prix)} <small>HT / mois</small></p><ul>${f.contenu.map((c) => `<li>${h(c)}</li>`).join('')}</ul></article>`).join('')}</div>
+  <p class="note">${h(p.noteFormules)} ${h(e.tva)}.</p>
+</div></section>` : ''}
+${p.garanties ? `<section class="large bloc duo">
+  <h2>Ce à quoi nous nous engageons</h2>
+  <dl>${p.garanties.map(([t, d]) => `<div><dt>${h(t)}</dt><dd>${h(d)}</dd></div>`).join('')}</dl>
+</section>` : ''}
+${formulaire}`;
+
+const pageServices = `<section class="large entete">
+  <h1>Sur mesure, formation et suivi</h1>
+  <p class="chapeau">Des prestations à choisir ou à combiner. Les prix sont indicatifs : le chiffrage exact se fait après un échange.</p>
+</section>
+${services.map((s, i) => `<section id="${s.id}"${i % 2 ? '' : ' class="teinte"'}><div class="large bloc service">
+  <div><h2>${h(s.nom)}</h2><p>${h(s.resume)}</p><p><a href="?sujet=${s.id}#contact">Demander un devis</a></p></div>
+  <div><ul class="offres">${s.offres.map((o) => `<li><h3>${h(o.nom)}</h3><p class="tarif"><b>${h(o.prix)}</b> ${h(o.unite)}</p><p>${h(o.texte)}</p></li>`).join('')}</ul>${s.note ? `<p class="note">${h(s.note)}</p>` : ''}</div>
+</div></section>`).join('\n')}
+<p class="large note bas">Prix HT. ${h(e.tva)}. Déplacement : 0,65 € par kilomètre.</p>
+${formulaire}`;
+
+const texte = (titre, corps) => `<article class="large texte"><h1>${titre}</h1>${corps}</article>`;
+
+const mentions = texte('Mentions légales', `
+<h2>Éditeur</h2>
+<p>${e.nom}, ${h(e.forme)}<br>${h(e.adresse)}<br>SIRET ${e.siret} · APE ${e.ape}<br>Dispensée d’immatriculation au RCS et au RM<br>${h(e.tva)}</p>
+<p>Mail : <a href="mailto:${e.mail}">${e.mail}</a><br>Téléphone : <a href="${tel}">${e.telephone}</a><br>Directeur de la publication : ${e.responsable}</p>
+<h2>Hébergement</h2>
+<p>Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis.</p>
+<h2>Propriété</h2>
+<p>Le nom Voltis, le logo et les contenus de ce site appartiennent à ${e.nom}. Google, Microsoft, Excel et Power BI sont des marques de leurs propriétaires respectifs. Polices Piazzolla et Public Sans, sous licence SIL Open Font.</p>`);
+
+const confidentialite = texte('Confidentialité', `
+<p>Cette page concerne le site vitrine. L’application Voltis a <a href="${e.application}/confidentialite">sa propre politique</a>.</p>
+<h2>Ce que nous recevons</h2>
+<p>Uniquement ce que vous écrivez dans le formulaire de contact : nom, adresse mail, message et, si vous les indiquez, société et téléphone. Le site ne dépose aucun cookie et n’utilise aucun outil de mesure d’audience.</p>
+<h2>Pourquoi</h2>
+<p>Pour répondre à votre demande et, si vous le souhaitez, préparer un devis (mesures précontractuelles prises à votre demande). Vos coordonnées ne sont ni vendues ni utilisées pour de la publicité.</p>
+<h2>Qui y a accès</h2>
+<p>${e.responsable}, responsable du traitement, et les prestataires techniques qui acheminent le message : Vercel (hébergement du site), Resend (envoi du mail) et Google (messagerie). Ces sociétés sont américaines : les transferts hors de l’Union européenne sont encadrés par les clauses contractuelles types de la Commission européenne ou par le cadre de protection des données UE–États-Unis.</p>
+<h2>Combien de temps</h2>
+<p>Trois ans au plus après notre dernier échange, si vous ne devenez pas client.</p>
+<h2>Vos droits</h2>
+<p>Vous pouvez demander à consulter, corriger ou effacer vos données, limiter leur utilisation, vous y opposer ou les récupérer, en écrivant à <a href="mailto:${e.mail}">${e.mail}</a>. Vous pouvez aussi saisir la <a href="https://www.cnil.fr">CNIL</a>.</p>`);
+
+const pages = [
+  { chemin: '/', titre: `${e.nom} : ${e.accroche.toLowerCase()}`, description: 'Application, outils sur mesure, formation et conseil pour automatiser les tâches répétitives des artisans, TPE et PME.', corps: accueil },
+  { chemin: '/services', titre: `Services et tarifs · ${e.nom}`, description: "Formation à l'IA, Excel et Power BI, développement sur mesure, conseil, suivi et maintenance : prestations et tarifs.", corps: pageServices },
+  ...produits.map((p) => ({ chemin: `/produits/${p.id}`, titre: `${p.nom} · ${e.nom}`, description: p.resume, corps: pageProduit(p) })),
+  { chemin: '/mentions-legales', titre: `Mentions légales · ${e.nom}`, description: 'Éditeur et hébergeur du site.', corps: mentions },
+  { chemin: '/confidentialite', titre: `Confidentialité · ${e.nom}`, description: 'Ce que devient votre message de contact.', corps: confidentialite },
+  { chemin: '/merci', titre: `Message envoyé · ${e.nom}`, description: 'Message envoyé.', index: false, corps: texte('Message envoyé', '<p>Merci, nous vous répondons par mail.</p><p><a href="/">Revenir à l’accueil</a></p>') },
+  { chemin: '/404', titre: `Page introuvable · ${e.nom}`, description: 'Page introuvable.', index: false, corps: texte('Page introuvable', '<p>Cette adresse ne mène à rien.</p><p><a href="/">Aller à l’accueil</a></p>') },
+];
+
+rmSync(sortie, { recursive: true, force: true });
+cpSync(join(racine, 'statique'), sortie, { recursive: true });
+for (const p of pages) {
+  const fichier = join(sortie, p.chemin === '/' ? 'index.html' : `${p.chemin}.html`);
+  mkdirSync(dirname(fichier), { recursive: true });
+  writeFileSync(fichier, gabarit(p));
+}
+const publiques = pages.filter((p) => p.index !== false);
+writeFileSync(join(sortie, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${publiques.map((p) => `<url><loc>${e.site}${p.chemin}</loc></url>`).join('')}</urlset>\n`);
+writeFileSync(join(sortie, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${e.site}/sitemap.xml\n`);
+console.log(`${pages.length} pages écrites dans dist/`);
