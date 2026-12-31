@@ -169,7 +169,7 @@ ${p.garanties ? `<section class="large bloc duo">
 </section>` : ''}
 ${p.formules ? `<section class="large bloc" id="formules">
   <h2>Formules</h2>
-  <div class="formules">${p.formules.map((f) => `<article><h3>${h(f.nom)}</h3><p class="montant">${h(f.prix)} <small>HT / mois / compte</small></p><ul>${f.contenu.map((c) => `<li>${h(c)}</li>`).join('')}</ul></article>`).join('')}</div>
+  <div class="formules">${p.formules.map((f) => `<article><h3>${h(f.nom)}</h3><p class="montant">${h(f.prix)} <small>${h(f.unite ?? 'HT / mois / compte')}</small></p><ul>${f.contenu.map((c) => `<li>${h(c)}</li>`).join('')}</ul></article>`).join('')}</div>
   <p class="note">${h(e.tva)}.${p.noteFormules ? ` ${h(p.noteFormules)}` : ''}${p.conditions ? ' <a href="#conditions">Voir les conditions</a>' : ''}</p>
 </section>` : ''}
 ${p.conditions ? `<section class="large bloc duo" id="conditions">
@@ -186,7 +186,7 @@ ${services.map((s, i) => `<section id="${s.id}" class="large bloc duo${i ? '' : 
   <div><h2>${h(s.nom)}</h2><p>${h(s.resume)}</p><p><a href="?sujet=${s.id}#contact">Demander un devis</a></p></div>
   <div><ul class="offres">${s.offres.map((o) => `<li><div><h3>${h(o.nom)}</h3><p>${h(o.texte)}</p></div><p class="tarif"><b>${h(o.prix)}</b> ${h(o.unite)}</p></li>`).join('')}</ul>${s.note ? `<p class="note">${h(s.note)}</p>` : ''}</div>
 </section>`).join('\n')}
-<p class="large note bas">Prix HT. ${h(e.tva)}. Déplacement : 0,65 € par kilomètre.</p>
+<p class="large note bas">Prix HT. ${h(e.tva)}. Déplacement : 0,65 € par kilomètre. Hôtel éventuel : au prix réel.</p>
 ${formulaire}`;
 
 const texte = (titre, corps) => `<article class="large texte"><h1>${titre}</h1>${corps}</article>`;
